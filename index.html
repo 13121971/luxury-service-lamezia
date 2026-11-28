@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxury Service Lamezia — NCC & Transfer</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <!-- NAVBAR -->
+  <nav class="bg-slate-900 text-white p-4 shadow-md flex justify-between items-center">
+    <div class="font-bold text-lg tracking-wide text-amber-400">LUXURY SERVICE LAMEZIA</div>
+    <div class="space-x-2 text-sm">
+      <button onclick="mostraSezione('cliente')" class="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700">Prenota Transfer</button>
+      <button onclick="mostraSezione('admin')" class="px-3 py-1 rounded bg-amber-500 text-slate-900 font-semibold hover:bg-amber-400">Area Riservata</button>
+    </div>
+  </nav>
+
+  <!-- 1. SEZIONE PUBBLICA PRENOTAZIONE -->
+  <main id="sez-cliente" class="max-w-xl mx-auto p-6 mt-6 bg-white rounded-xl shadow">
+    <h1 class="text-2xl font-bold mb-2">Calcola Preventivo e Prenota</h1>
+    <p class="text-sm text-slate-500 mb-6">Transfer privati da e per Aeroporto di Lamezia Terme (SUF) e tutta la Calabria.</p>
+
+    <form id="form-prenotazione" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Tratta rapida (oppure scrivi sotto)</label>
+        <select id="select-tratta" onchange="aggiornaPrezzoDaTratta()" class="w-full border rounded-lg p-2.5 bg-slate-50">
+          <option value="">-- Seleziona una tratta dal listino --</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Partenza *</label>
+          <input type="text" id="partenza" required placeholder="Es. Aeroporto Lamezia (SUF)" class="w-full border rounded-lg p-2.5">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Destinazione *</label>
+          <input type="text" id="destinazione" required placeholder="Es. Tropea Centro" class="w-full border rounded-lg p-2.5">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Data e Ora *</label>
+          <input type="datetime-local" id="data_ora" required class="w-full border rounded-lg p-2.5">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Numero Volo (opzionale)</label>
+          <input type="text" id="numero_volo" placeholder="Es. FR1234" class="w-full border rounded-lg p-2.5">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Passeggeri *</label>
+          <input type="number" id="passeggeri" min="1" max="8" value="2" onchange="aggiornaPrezzoDaTratta()" class="w-full border rounded-lg p-2.5">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Bagagli</label>
+          <input type="number" id="bagagli" min="0" max="8" value="2" class="w-full border rounded-lg p-2.5">
+        </div>
+      </div>
+
+      <div class="p-4 bg-amber-50 border border-amber-200 rounded-lg flex justify-between items-center">
+        <span class="font-medium">Tariffa Stimata:</span>
+        <span id="prezzo-display" class="text-2xl font-bold text-amber-700">Da quotare</span>
+        <input type="hidden" id="prezzo_totale" value="0">
+      </div>
+
+      <hr>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Nome e Cognome *</label>
+          <input type="text" id="cliente_nome" required class="w-full border rounded-lg p-2.5">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Telefono / WhatsApp *</label>
+          <input type="tel" id="cliente_telefono" required class="w-full border rounded-lg p-2.5">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input type="email" id="cliente_email" class="w-full border rounded-lg p-2.5">
+      </div>
+
+      <button type="submit" class="w-full bg-slate-900 text-white font-bold py-3 rounded-lg hover:bg-slate-800">
+        Invia Richiesta di Prenotazione
+      </button>
+    </form>
+    <div id="msg-esito" class="hidden mt-4 p-4 bg-green-100 text-green-800 rounded-lg font-medium"></div>
+  </main>
+
+  <!-- 2. SEZIONE GESTIONALE (LOGIN + PANNELLO) -->
+  <section id="sez-admin" class="hidden max-w-6xl mx-auto p-6 mt-6">
+    <!-- Box Login -->
+    <div id="box-login" class="max-w-md mx-auto bg-white p-6 rounded-xl shadow">
+      <h2 class="text-xl font-bold mb-4">Accesso Gestionale Flotta</h2>
+      <input type="email" id="login-email" placeholder="Email Admin / Autista" class="w-full border rounded-lg p-2.5 mb-3">
+      <input type="password" id="login-pass" placeholder="Password" class="w-full border rounded-lg p-2.5 mb-4">
+      <button onclick="eseguiLogin()" class="w-full bg-amber-500 font-bold py-2.5 rounded-lg">Entra</button>
+      <p id="login-errore" class="text-red-600 text-sm mt-2"></p>
+    </div>
+
+    <!-- Pannello Operativo -->
+    <div id="pannello-operativo" class="hidden space-y-6">
+      <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow">
+        <h2 class="text-xl font-bold">Gestione Corse — 5 Veicoli</h2>
+        <button onclick="eseguiLogout()" class="text-sm text-red-600 underline">Esci</button>
+      </div>
+
+      <div class="bg-white rounded-xl shadow overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-100 border-b">
+            <tr>
+              <th class="p-3">Data/Ora</th>
+              <th class="p-3">Cliente</th>
+              <th class="p-3">Tratta</th>
+              <th class="p-3">Pax/Bag</th>
+              <th class="p-3">Prezzo</th>
+              <th class="p-3">Veicolo Assegnato</th>
+              <th class="p-3">Stato</th>
+              <th class="p-3">Azioni</th>
+            </tr>
+          </thead>
+          <tbody id="tabella-corse" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // === INCOLLA QUI I TUOI DUE DATI DI SUPABASE ===
+    const SUPABASE_URL = https://pzaqezioipaxnndfxjqo.supabase.co/rest/v1/   
+    const SUPABASE_KEY = pzaqezioipaxnndfxjqo  
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let tratteCache = [];
+    let veicoliCache = [];
+
+    function mostraSezione(sez) {
+      document.getElementById('sez-cliente').classList.toggle('hidden', sez !== 'cliente');
+      document.getElementById('sez-admin').classList.toggle('hidden', sez !== 'admin');
+      if (sez === 'admin') verificaSessione();
+    }
+
+    // Carica tratte nel form pubblico
+    async function caricaTratte() {
+      const { data } = await db.from('tratte_listino').select('*').eq('attiva', true);
+      if (!data) return;
+      tratteCache = data;
+      const sel = document.getElementById('select-tratta');
+      data.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.partenza} → ${t.destinazione} (da €${t.prezzo_berlina})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function aggiornaPrezzoDaTratta() {
+      const id = document.getElementById('select-tratta').value;
+      const pax = parseInt(document.getElementById('passeggeri').value || 1);
+      const tratta = tratteCache.find(t => t.id === id);
+      if (tratta) {
+        document.getElementById('partenza').value = tratta.partenza;
+        document.getElementById('destinazione').value = tratta.destinazione;
+        const prezzo = pax > 3 ? tratta.prezzo_van : tratta.prezzo_berlina;
+        document.getElementById('prezzo_totale').value = prezzo;
+        document.getElementById('prezzo-display').textContent = `€ ${prezzo}`;
+      }
+    }
+
+    // Invio prenotazione cliente
+    document.getElementById('form-prenotazione').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        partenza: document.getElementById('partenza').value,
+        destinazione: document.getElementById('destinazione').value,
+        data_ora: new Date(document.getElementById('data_ora').value).toISOString(),
+        numero_volo: document.getElementById('numero_volo').value,
+        passeggeri: parseInt(document.getElementById('passeggeri').value),
+        bagagli: parseInt(document.getElementById('bagagli').value),
+        prezzo_totale: parseFloat(document.getElementById('prezzo_totale').value) || 0,
+        cliente_nome: document.getElementById('cliente_nome').value,
+        cliente_telefono: document.getElementById('cliente_telefono').value,
+        cliente_email: document.getElementById('cliente_email').value
+      };
+      const { error } = await db.from('corse').insert([payload]);
+      if (error) {
+        alert('Errore invio: ' + error.message);
+      } else {
+        document.getElementById('form-prenotazione').reset();
+        const msg = document.getElementById('msg-esito');
+        msg.textContent = 'Richiesta inviata con successo! Ti contatteremo a breve per la conferma.';
+        msg.classList.remove('hidden');
+      }
+    });
+
+    // Autenticazione Admin
+    async function eseguiLogin() {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-pass').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) document.getElementById('login-errore').textContent = 'Credenziali non valide';
+      else verificaSessione();
+    }
+
+    async function eseguiLogout() {
+      await db.auth.signOut();
+      verificaSessione();
+    }
+
+    async function verificaSessione() {
